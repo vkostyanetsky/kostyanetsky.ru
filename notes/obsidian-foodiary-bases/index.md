@@ -13,4 +13,4 @@ tags:
 
 ![UI](base.png)
 
-Все необходимые настройки и скрипты — в [репозитории](https://github.com/vkostyanetsky/ObsidianTemplates/tree/main/Foodiary) на Github'е; инструкция [переведена](https://github.com/vkostyanetsky/ObsidianTemplates/blob/main/Foodiary/README.ru.md) на русский язык.
+Все необходимые настройки и скрипты — в [репозитории](https://github.com/vkostyanetsky/ObsidianVaultTemplates/tree/main/Foodiary) на Github'е; инструкция [переведена](https://github.com/vkostyanetsky/ObsidianVaultTemplates/blob/main/Foodiary/README.ru.md) на русский язык.
