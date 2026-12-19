@@ -51,7 +51,7 @@ Even in those areas, it only happened with certain document types. I couldn’t 
 
 Curious? So was I.
 
-## What Turned Up in the Technological Log
+## Who Killed the Transaction?
 
 It didn’t take long to come up with a few theories. Maybe the DBMS had returned an error and the platform had quietly swallowed it? Or maybe an `UpdateHistory()` call was running in parallel and had thrown a wrench in the works? Come to think of it, we’d also tweaked the indexes on the data history tables by hand a while back. Had that come back to bite us?
 
@@ -70,7 +70,7 @@ So `DeleteVersions()` looks for versions of the document, finds none (`Rows=0`),
 
 Looks like all we need to do is move `DeleteVersions()` outside the transaction and we’re golden. Then an unpleasant thought struck me. What do you mean, the document has *no versions*? We’ve got data history enabled for it, and we’ve just created it. There has to be at least one.
 
-## Where Did the First Version Go?
+## Schrödinger’s Data History
 
 I logged into one of the affected areas and, just for my own peace of mind, checked that `DataHistory.GetSettings()` returned `Use = True`. So far, so good. I took one of the documents the conversion had created and saved it again. Sure enough, no history. Once again, no errors, but saving the document didn’t create a version. I called `UpdateHistory()` manually. Still nothing.
 
@@ -86,9 +86,9 @@ When that happens, the platform quietly drops every entry for that document type
 
 I checked the other objects and areas where the upgrade had failed. Same story everywhere.
 
-## What Went Wrong with the Data History Settings?
+## The Fourth Horseman
 
-I’ll skip the detective work (this post’s getting long enough as it is) and cut to the chase.
+So what went wrong with the data history settings? I’ll spare you the detective work (this post’s getting long enough as it is) and cut to the chase.
 
 Almost all the affected document types were new in this release.
 
@@ -105,7 +105,7 @@ If both areas work out the next number before either one writes its snapshot, th
 
 And I could live with that if the platform threw an exception at this point. But it looks like `SetSettings()` simply isn’t atomic. The changes to `_DataHistorySettings` stick even if the update to `_DataHistoryMetadata` fails. As far as the platform’s concerned, data history is now enabled for the object. In practice, it won’t record a thing.
 
-## How Do We Avoid the Race When Enabling Data History?
+## One at a Time, Please
 
 We need to get the areas to line up and take turns calling `SetSettings()`. The simplest way to do that is with an exclusive managed lock. Let’s use the `SubsystemVersions` information register, for example.
 
@@ -134,7 +134,7 @@ EndTry;
 
 Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that `SubsystemName` in the register. We can lock the key value itself.
 
-## In Hindsight
+## Thanks, I Guess
 
 If `DeleteVersions()` hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. We’d also have lost the history of the original settlement documents. So… thanks, platform developers, I guess?
 
