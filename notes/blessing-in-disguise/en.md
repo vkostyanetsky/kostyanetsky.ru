@@ -49,7 +49,7 @@ Errors occurred earlier in this transaction!
 
 The upgrade failed in some data areas, and even there, only for certain document types. I couldn’t reproduce it locally. On Fresh, though, every time we tried to upgrade an instance, it blew up again. In different areas each time.
 
-Wondering what was going on? So was I.
+Wondering what the hell was going on? So was I.
 
 ## Who Killed the Transaction?
 
@@ -138,6 +138,6 @@ Why this register? It isn’t partitioned by data area, so all areas share the s
 
 Honestly, if `DeleteVersions()` hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?
 
-Anyway, that was a fun one to track down. I enjoyed poking around under the hood.
+Anyway, that was a fun one to track down. I enjoyed poking around, uh, under the hood.
 
 (I think I’d have made a pretty good proctologist. Somewhere along the way, I just took a wrong turn.)
