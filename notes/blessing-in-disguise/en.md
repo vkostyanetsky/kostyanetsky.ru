@@ -134,7 +134,7 @@ EndTry;
 
 Why this register? It isn’t partitioned by data area, so all areas share the same lock. While one area writes its settings, the others wait. We don’t even need a record with that `SubsystemName` in the register. We can lock the key value itself.
 
-## Thanks, I Guess
+## Thanks?
 
 Honestly, if `DeleteVersions()` hadn’t started killing the conversion with that stupid rollback, we’d probably never have stumbled across this delightful collection of design decisions by the platform developers. In some areas, the platform wouldn’t have recorded a single change to documents of the new types, and we’d have been none the wiser. Some areas would also have lost the entire history of the original settlement documents. So… thanks, platform developers, I guess?
 
